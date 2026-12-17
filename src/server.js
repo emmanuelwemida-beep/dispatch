@@ -10,7 +10,7 @@ const REQUIRED = ["MONGODB_URI", "JWT_SECRET"];
 
 async function main() {
   const missing = REQUIRED.filter((name) => !process.env[name]);
-  if (missing.length) throw new Error(`Missing environment variables: ${missing.join(', ')}. Copy .env.example to .env and fill them in.`);
+  if (missing.length) throw new Error(`Missing environment variables: ${missing.join(', ')}. Add them to your .env file.`);
 
   await connectDB(config.mongoUri);
   logger.info('Connected to MongoDB');

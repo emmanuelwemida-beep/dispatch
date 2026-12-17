@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 mongoose.set('strictQuery', true);
 
 async function connectDB(uri) {
-  if (!uri) throw new Error('MONGODB_URI is not set. Copy .env.example to .env and fill it in.');
+  if (!uri) throw new Error('MONGODB_URI is not set. Add it to your .env file.');
   await mongoose.connect(uri);
   return mongoose.connection;
 }

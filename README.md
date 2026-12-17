@@ -47,7 +47,18 @@ Every move is checked: a rider can't mark a delivery delivered before pickup, a 
 git clone https://github.com/emmanuelwemida-beep/dispatch.git
 cd dispatch
 npm install
-cp .env.example .env      # set MONGODB_URI and JWT_SECRET
+```
+
+Create a `.env` file in the project folder with the two required settings:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27017/dispatch
+JWT_SECRET=use-a-long-random-string-here
+```
+
+Everything else (pricing, search radius, offer time, code limits) has a default in `src/config.js`. Then start it:
+
+```bash
 npm run dev               # REST and Socket.IO on http://localhost:4200
 ```
 
@@ -108,7 +119,7 @@ npm test
 ## Run with Docker
 
 ```bash
-cp .env.example .env      # fill in your keys
+# needs the .env file from Quick start
 docker compose up --build # the API and a MongoDB, together
 ```
 
