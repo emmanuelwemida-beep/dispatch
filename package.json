@@ -1,0 +1,48 @@
+{
+  "name": "dispatch",
+  "version": "1.0.0",
+  "description": "Delivery dispatch API: nearest-rider matching with timed offers, a strict delivery state machine, code-verified drop-off and live tracking over Socket.IO.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "delivery",
+    "dispatch",
+    "logistics",
+    "socket.io",
+    "geolocation",
+    "express",
+    "mongodb"
+  ],
+  "author": "Wemida Emmanuel Omoniyi <darewemida@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.15",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "mongodb-memory-server": "^12.0.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
