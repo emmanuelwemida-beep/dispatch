@@ -19,5 +19,7 @@ module.exports = {
     locationFreshSeconds: num(process.env.LOCATION_FRESH_SECONDS, 120),
     searchTimeoutMinutes: num(process.env.SEARCH_TIMEOUT_MINUTES, 10),
     sweepIntervalMs: num(process.env.SWEEP_INTERVAL_MS, 5000),
+    codeAttempts: num(process.env.CODE_ATTEMPTS, 5),
+    codeLockMinutes: num(process.env.CODE_LOCK_MINUTES, 15),
   },
 };

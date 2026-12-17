@@ -127,6 +127,38 @@ test('a delivery moves assigned → picked up → delivered, with the customer c
   assert.equal((await Rider.findOne({ user: rider.id })).status, 'available', 'free for the next job');
 });
 
+/** A delivery that has been picked up, and a way to try codes on it. */
+async function pickedUp() {
+  const rider = await onlineRider(app, 'Rider', PLACES.ebuteMetta);
+  const { delivery } = (await order()).body;
+  await as(rider).post(`/api/deliveries/${delivery.id}/accept`);
+  await as(rider).post(`/api/deliveries/${delivery.id}/pickup`);
+  const deliver = (code) => as(rider).post(`/api/deliveries/${delivery.id}/deliver`, { code });
+  return { delivery, deliver, wrong: delivery.deliveryCode === '0000' ? '1111' : '0000' };
+}
+
+test('too many wrong delivery codes lock the delivery for a while, even for the right code', async () => {
+  const { delivery, deliver, wrong } = await pickedUp();
+  for (let i = 0; i < 5; i += 1) assert.equal((await deliver(wrong)).status, 422);
+
+  const locked = await deliver(delivery.deliveryCode);
+  assert.equal(locked.status, 429);
+  assert.equal(locked.body.error.code, 'too_many_attempts');
+  assert.equal((await Delivery.findById(delivery.id)).status, 'picked_up');
+
+  // Once the wait is over, the right code works again.
+  await Delivery.updateOne({ _id: delivery.id }, { $set: { codeRetryAt: new Date(Date.now() - 1000) } });
+  assert.equal((await deliver(delivery.deliveryCode)).status, 200);
+});
+
+test('wrong codes sent at the same moment share one limit', async (t) => {
+  if (!(await atomicUpdates())) return t.skip('needs a real MongoDB (atomic updates); runs with npm test');
+  const { deliver, wrong } = await pickedUp();
+  const statuses = (await Promise.all(Array.from({ length: 12 }, () => deliver(wrong)))).map((r) => r.status);
+  assert.equal(statuses.filter((s) => s === 422).length, 5);
+  assert.equal(statuses.filter((s) => s === 429).length, 7);
+});
+
 test('customers can cancel before pickup, which frees the rider', async () => {
   const rider = await onlineRider(app, 'Rider', PLACES.ebuteMetta);
   const { delivery } = (await order()).body;

@@ -120,6 +120,28 @@ const MOVES = {
   cancel: { from: ['searching', 'assigned'], to: 'cancelled', by: 'customer' },
 };
 
+/**
+ * Checks the delivery code, with a limit on tries so a rider can't guess their way through all
+ * 10,000. Each try is counted before the code is compared, in one conditional update, so
+ * requests sent at the same moment can't get extra guesses.
+ */
+async function checkCode(delivery, code) {
+  const { codeAttempts, codeLockMinutes } = config.dispatch;
+  const now = new Date();
+  await Delivery.updateOne({ _id: delivery._id, codeRetryAt: { $lte: now } }, { $set: { codeAttempts: 0, codeRetryAt: null } });
+  const counted = await Delivery.findOneAndUpdate(
+    { _id: delivery._id, codeAttempts: { $not: { $gte: codeAttempts } } },
+    { $inc: { codeAttempts: 1 }, $set: { codeRetryAt: new Date(now.getTime() + codeLockMinutes * 60 * 1000) } },
+    { new: true }
+  );
+  if (!counted) {
+    throw new HttpError(429, 'too_many_attempts', `Too many wrong codes. Wait up to ${codeLockMinutes} minutes, then try again.`);
+  }
+  if (code !== delivery.deliveryCode) {
+    throw new HttpError(422, 'wrong_code', 'That delivery code is wrong. Ask the customer for the 4-digit code.');
+  }
+}
+
 async function move(deliveryId, user, action, { code, reason } = {}) {
   const rule = MOVES[action];
   const delivery = await Delivery.findById(deliveryId);
@@ -129,9 +151,7 @@ async function move(deliveryId, user, action, { code, reason } = {}) {
   if (!rule.from.includes(delivery.status)) {
     throw conflict('invalid_transition', `A delivery that is ${delivery.status.replace('_', ' ')} can't be moved to ${rule.to.replace('_', ' ')}.`);
   }
-  if (action === 'deliver' && code !== delivery.deliveryCode) {
-    throw new HttpError(422, 'wrong_code', 'That delivery code is wrong. Ask the customer for the 4-digit code.');
-  }
+  if (action === 'deliver') await checkCode(delivery, code);
 
   const now = new Date();
   const set = { status: rule.to };

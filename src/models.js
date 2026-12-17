@@ -54,6 +54,9 @@ const deliverySchema = new Schema(
     declinedBy: [{ type: ObjectId, ref: 'User' }],
     // Shown only to the customer; the rider must enter it at the door to complete the delivery.
     deliveryCode: { type: String, required: true },
+    // Tries at the code since the last reset, and when the count resets.
+    codeAttempts: { type: Number, default: 0 },
+    codeRetryAt: { type: Date, default: null },
     cancelReason: { type: String, default: null },
     timeline: [{ _id: false, status: String, at: { type: Date, default: Date.now } }],
   },

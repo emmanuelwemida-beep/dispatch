@@ -37,7 +37,7 @@ Every move is checked: a rider can't mark a delivery delivered before pickup, a 
 - **No double-booking.** A rider's state (`offline → available → offered → busy`) only changes through conditional updates (`status: 'available'` in the filter). Two deliveries created at the same moment can't both claim the same rider; the loser moves on to the next one.
 - **Finding the nearest rider.** The query narrows the search to a lat/lng box around the pickup, using a compound index on status and coordinates, and the exact distance is calculated with the haversine formula. Riders whose last location ping is older than 2 minutes are ignored, so a rider whose phone died isn't offered jobs. At larger scale the same function can switch to a MongoDB `2dsphere` index and `$near`.
 - **Offers that expire.** Each offer has an `expiresAt`. A sweeper running every few seconds hands expired offers to the next rider, retries deliveries that are still waiting, and cancels searches that ran too long.
-- **Proof of delivery.** A random 4-digit code is shown only to the customer. The rider can't complete the delivery without it.
+- **Proof of delivery.** A random 4-digit code is shown only to the customer. The rider can't complete the delivery without it, and after 5 wrong codes they have to wait 15 minutes, so the code can't be guessed by trying them all.
 - **One login for REST and WebSockets.** Socket.IO connections authenticate with the same JWT, and a socket can only watch deliveries its user is part of.
 - **Privacy.** `/api/riders/nearby` tells a customer how many riders are free and how far the nearest is, never where individual riders are.
 
@@ -103,7 +103,7 @@ socket.on('rider:location', ({ lat, lng }) => { /* move the pin on the map */ })
 npm test
 ```
 
-16 integration tests use real Lagos coordinates (Yaba, Ebute Metta, Surulere, Ikeja, Lekki) to check pricing, nearest-rider selection, skipping offline and stale riders, decline and timeout hand-offs, no double-booking, the state machine, the delivery code, cancellation and live Socket.IO events. They run against a throwaway in-memory MongoDB.
+18 integration tests use real Lagos coordinates (Yaba, Ebute Metta, Surulere, Ikeja, Lekki) to check pricing, nearest-rider selection, skipping offline and stale riders, decline and timeout hand-offs, no double-booking, the state machine, the delivery code and its limit on wrong tries, cancellation and live Socket.IO events. They run against a throwaway in-memory MongoDB.
 
 ## Run with Docker
 
